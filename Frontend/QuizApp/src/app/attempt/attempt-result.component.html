@@ -1,0 +1,98 @@
+<div class="result-page">
+  <div class="result-bg">
+    <div class="rorb rorb-1"></div>
+    <div class="rorb rorb-2"></div>
+  </div>
+
+  @if (loading()) {
+    <div class="result-loading">
+      <div class="loading-spinner"></div>
+      <p>Loading results...</p>
+    </div>
+  } @else if (result()) {
+    <div class="container result-container">
+      <!-- Score Hero -->
+      <div class="score-hero">
+        <div class="confetti-wrap">
+          @for (c of confetti; track $index) {
+            <div class="conf-dot" [style.left.%]="c.x" [style.background]="c.color" [style.animationDelay]="c.delay + 's'"></div>
+          }
+        </div>
+        <div class="result-icon">
+          @if (result()!.percentage >= 80) { 🏆 }
+          @else if (result()!.percentage >= 50) { 👏 }
+          @else { 💪 }
+        </div>
+        <h1 class="result-headline">
+          @if (result()!.percentage >= 80) { Outstanding! }
+          @else if (result()!.percentage >= 50) { Well Done! }
+          @else { Keep Practicing! }
+        </h1>
+        <div class="score-ring-wrap">
+          <svg class="score-ring" viewBox="0 0 120 120">
+            <circle class="ring-bg" cx="60" cy="60" r="52" />
+            <circle
+              class="ring-fill"
+              cx="60" cy="60" r="52"
+              [style.strokeDashoffset]="ringOffset()"
+              [style.stroke]="ringColor()"
+            />
+          </svg>
+          <div class="score-ring-inner">
+            <span class="score-pct">{{ result()!.percentage | number:'1.0-0' }}%</span>
+            <span class="score-lbl">Score</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="result-stats">
+        <div class="rstat">
+          <span class="rstat-icon">✅</span>
+          <span class="rstat-val">{{ correctCount() }}</span>
+          <span class="rstat-lbl">Correct</span>
+        </div>
+        <div class="rstat">
+          <span class="rstat-icon">❌</span>
+          <span class="rstat-val">{{ wrongCount() }}</span>
+          <span class="rstat-lbl">Wrong</span>
+        </div>
+        <div class="rstat">
+          <span class="rstat-icon">📊</span>
+          <span class="rstat-val">{{ result()!.totalMark }}</span>
+          <span class="rstat-lbl">Total Marks</span>
+        </div>
+      </div>
+
+      <!-- Feedback List -->
+      <div class="feedback-section">
+        <h3 class="feedback-title">Question Review</h3>
+        <div class="feedback-list">
+          @for (fb of result()!.feedback; track fb.questionId; let i = $index) {
+            <div class="feedback-item" [class.correct]="fb.isCorrect" [class.wrong]="!fb.isCorrect">
+              <div class="fb-num">{{ i + 1 }}</div>
+              <div class="fb-info">
+                <div class="fb-status">
+                  @if (fb.isCorrect) { <span class="fb-badge correct-badge">✓ Correct</span> }
+                  @else { <span class="fb-badge wrong-badge">✗ Incorrect</span> }
+                </div>
+                <div class="fb-answers">
+                  @if (!fb.isCorrect) {
+                    <span class="fb-your">Your answer: <strong>{{ fb.yourOption || 'Skipped' }}</strong></span>
+                  }
+                  <span class="fb-correct">Correct: <strong>{{ fb.correctOption }}</strong></span>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="result-actions">
+        <a routerLink="/dashboard" class="btn-dashboard">← Back to Dashboard</a>
+        <a routerLink="/leaderboard" class="btn-leaderboard">🏆 View Leaderboard</a>
+      </div>
+    </div>
+  }
+</div>

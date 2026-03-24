@@ -1,0 +1,126 @@
+<div class="quiz-page">
+  <div class="quiz-bg">
+    <div class="qorb qorb-1"></div>
+    <div class="qorb qorb-2"></div>
+  </div>
+
+  @if (loading()) {
+    <div class="quiz-loading">
+      <div class="loading-spinner"></div>
+      <p>Loading quiz...</p>
+    </div>
+  } @else if (error()) {
+    <div class="quiz-error">
+      <div class="error-icon">⚠️</div>
+      <h3>{{ error() }}</h3>
+      <button class="btn-back" (click)="goBack()">← Back to Dashboard</button>
+    </div>
+  } @else if (quiz()) {
+    <!-- Quiz Header Bar -->
+    <div class="quiz-header-bar">
+      <div class="qh-left">
+        <button class="btn-exit" (click)="goBack()">✕ Exit</button>
+      </div>
+      <div class="qh-center">
+        <span class="quiz-title-small">{{ quiz()!.quizName }}</span>
+      </div>
+      <div class="qh-right">
+        <div class="timer-pill" [class.timer-warning]="timeLeft() <= 10" [class.timer-critical]="timeLeft() <= 5">
+          <span class="timer-icon">⏱</span>
+          <span class="timer-val">{{ timeLeft() }}s</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-strip">
+      <div class="progress-fill" [style.width.%]="progressPct()"></div>
+    </div>
+
+    <!-- Question Counter -->
+    <div class="question-counter">
+      <span class="q-current">{{ currentIndex() + 1 }}</span>
+      <span class="q-sep">/</span>
+      <span class="q-total">{{ questions().length }}</span>
+    </div>
+
+    <!-- Main Quiz Area -->
+    <div class="quiz-main">
+      @if (currentQuestion(); as q) {
+        <div class="question-card" [class.animate-in]="animateIn()">
+          <div class="q-number-badge">Question {{ currentIndex() + 1 }}</div>
+          <h2 class="question-text">{{ q.questionText }}</h2>
+
+          <div class="options-grid">
+            @if (q.options; as opts) {
+              <button
+                class="option-btn"
+                [class.selected]="selectedAnswer() === 'A'"
+                (click)="selectAnswer('A')"
+              >
+                <span class="opt-letter">A</span>
+                <span class="opt-text">{{ opts.optionA }}</span>
+                @if (selectedAnswer() === 'A') { <span class="opt-check">✓</span> }
+              </button>
+              <button
+                class="option-btn"
+                [class.selected]="selectedAnswer() === 'B'"
+                (click)="selectAnswer('B')"
+              >
+                <span class="opt-letter">B</span>
+                <span class="opt-text">{{ opts.optionB }}</span>
+                @if (selectedAnswer() === 'B') { <span class="opt-check">✓</span> }
+              </button>
+              <button
+                class="option-btn"
+                [class.selected]="selectedAnswer() === 'C'"
+                (click)="selectAnswer('C')"
+              >
+                <span class="opt-letter">C</span>
+                <span class="opt-text">{{ opts.optionC }}</span>
+                @if (selectedAnswer() === 'C') { <span class="opt-check">✓</span> }
+              </button>
+              <button
+                class="option-btn"
+                [class.selected]="selectedAnswer() === 'D'"
+                (click)="selectAnswer('D')"
+              >
+                <span class="opt-letter">D</span>
+                <span class="opt-text">{{ opts.optionD }}</span>
+                @if (selectedAnswer() === 'D') { <span class="opt-check">✓</span> }
+              </button>
+            }
+          </div>
+
+          <div class="quiz-nav">
+            <button class="btn-prev" (click)="prevQuestion()" [disabled]="currentIndex() === 0">
+              ← Previous
+            </button>
+            @if (currentIndex() < questions().length - 1) {
+              <button class="btn-next" (click)="nextQuestion()">
+                Next →
+              </button>
+            } @else {
+              <button class="btn-submit" (click)="submitQuiz()" [disabled]="submitting()">
+                @if (submitting()) { <span class="spinner-sm"></span> Submitting... }
+                @else { Submit Quiz 🚀 }
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Answer Map -->
+      <div class="answer-map">
+        @for (q of questions(); track q.questionId; let i = $index) {
+          <button
+            class="map-dot"
+            [class.answered]="answers()[i]"
+            [class.current]="i === currentIndex()"
+            (click)="jumpTo(i)"
+          >{{ i + 1 }}</button>
+        }
+      </div>
+    </div>
+  }
+</div>

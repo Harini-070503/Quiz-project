@@ -1,0 +1,117 @@
+<div class="create-page">
+  <div class="create-bg">
+    <div class="corb corb-1"></div>
+    <div class="corb corb-2"></div>
+  </div>
+  <div class="container create-container">
+    <div class="create-header">
+      <a routerLink="/dashboard" class="back-link">← Back</a>
+      <h1 class="create-title">{{ isEdit() ? 'Edit Quiz' : 'Create Quiz' }}</h1>
+    </div>
+
+    @if (error()) { <div class="alert-err">⚠️ {{ error() }}</div> }
+    @if (success()) { <div class="alert-ok">✅ {{ success() }}</div> }
+
+    <div class="create-grid">
+      <!-- Quiz Details -->
+      <div class="create-card">
+        <h3 class="card-title">Quiz Details</h3>
+        <div class="field-group">
+          <label class="field-label">Quiz Name *</label>
+          <input type="text" class="field-input" [(ngModel)]="quizName" placeholder="Enter quiz name" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Description</label>
+          <textarea class="field-input field-textarea" [(ngModel)]="description" placeholder="Quiz description..." rows="3"></textarea>
+        </div>
+        <div class="two-col">
+          <div class="field-group">
+            <label class="field-label">Category *</label>
+            <select class="field-input field-select" [(ngModel)]="categoryId">
+              <option value="">Select category</option>
+              @for (c of categories(); track c.categoryId) {
+                <option [value]="c.categoryId">{{ c.categoryName }}</option>
+              }
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Difficulty</label>
+            <select class="field-input field-select" [(ngModel)]="difficulty">
+              <option value="Easy">Easy</option>
+              <option value="Medium">Medium</option>
+              <option value="Hard">Hard</option>
+            </select>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field-group">
+            <label class="field-label">Pass Mark</label>
+            <input type="number" class="field-input" [(ngModel)]="passMark" placeholder="e.g. 5" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Time Limit (min)</label>
+            <input type="number" class="field-input" [(ngModel)]="timeLimit" placeholder="Optional" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Questions -->
+      <div class="create-card">
+        <div class="questions-header">
+          <h3 class="card-title">Questions ({{ questions().length }})</h3>
+          <button type="button" class="btn-add-q" (click)="addQuestion()">+ Add Question</button>
+        </div>
+
+        @if (questions().length === 0) {
+          <div class="no-questions">
+            <div class="nq-icon">❓</div>
+            <p>No questions yet. Click "Add Question" to start.</p>
+          </div>
+        }
+
+        @for (q of questions(); track $index; let qi = $index) {
+          <div class="question-block">
+            <div class="qblock-header">
+              <span class="qblock-num">Q{{ qi + 1 }}</span>
+              <button type="button" class="btn-remove-q" (click)="removeQuestion(qi)">✕</button>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Question Text</label>
+              <textarea class="field-input field-textarea" [(ngModel)]="q.questionText" placeholder="Enter question..." rows="2"></textarea>
+            </div>
+            <div class="options-section">
+              <label class="field-label">Options & Correct Answer</label>
+              <div class="option-row">
+                <span class="opt-tag opt-A">A</span>
+                <input type="text" class="field-input" [(ngModel)]="q.options.optionA" placeholder="Option A" />
+                <button type="button" class="correct-btn" [class.selected]="q.options.correctOption === 'A'" (click)="q.options.correctOption = 'A'">✓</button>
+              </div>
+              <div class="option-row">
+                <span class="opt-tag opt-B">B</span>
+                <input type="text" class="field-input" [(ngModel)]="q.options.optionB" placeholder="Option B" />
+                <button type="button" class="correct-btn" [class.selected]="q.options.correctOption === 'B'" (click)="q.options.correctOption = 'B'">✓</button>
+              </div>
+              <div class="option-row">
+                <span class="opt-tag opt-C">C</span>
+                <input type="text" class="field-input" [(ngModel)]="q.options.optionC" placeholder="Option C" />
+                <button type="button" class="correct-btn" [class.selected]="q.options.correctOption === 'C'" (click)="q.options.correctOption = 'C'">✓</button>
+              </div>
+              <div class="option-row">
+                <span class="opt-tag opt-D">D</span>
+                <input type="text" class="field-input" [(ngModel)]="q.options.optionD" placeholder="Option D" />
+                <button type="button" class="correct-btn" [class.selected]="q.options.correctOption === 'D'" (click)="q.options.correctOption = 'D'">✓</button>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="create-footer">
+      <button class="btn-cancel" routerLink="/dashboard">Cancel</button>
+      <button class="btn-submit" (click)="onSubmit()" [disabled]="saving()">
+        @if (saving()) { <span class="spinner"></span> Saving... } @else { {{ isEdit() ? 'Update Quiz' : 'Create Quiz' }} 🚀 }
+      </button>
+    </div>
+  </div>
+</div>
